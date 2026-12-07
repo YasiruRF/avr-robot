@@ -1,14 +1,56 @@
-### MCP - Visual Studio Code version
+# ATmega2560 Dual-Node Serial Robot & Controller
 
-This directory contains all that is needed to set up and get started with the visual studio code version of the microcontroller project.
+> **Academic Integrity Notice:** This is university coursework (MXEN Lab 7). Do not copy or submit any part of it. You may view it and reference it with proper attribution to Yasiru Fernando.
 
-To get started follow the directions below
- - Download a zip of the repository which will contain the code and libraries used during the project
- - Extract the zip to a location you will work from for the project
- - If Visual Studio **Code** is not installed on your device go to https://code.visualstudio.com/Download and install Visual Studio Code (note not Visual Studio)
- - Open Visual Studio Code and select the extensions tab on the left (ctrl + shift + x) and install all of these which are not already installed; PlatformIO IDE, C/C++, C/C++ extension Pack, Serial Monitor and CMake.
- - After extensions are installed restart Visual Studio Code
- - Select the PlatformIO tab on the left, select open project and select the mcp-vs folder which contains the platformio.ini file, it should end in "MCP_VS-main\MCP_VS-main\mcp-vs"
- - Inside explorer (ctrl + shift + r) select the platformio.ini file and change the upload port to the port assigned to your arduino
-   - This can be found by running "mode" in the terminal
- - Add code to the Controller.c or Robot.c files then click build or upload under the controller or robot tasks in the platformIO tab
+An embedded C **PlatformIO** project for two **ATmega2560** microcontrollers communicating over UART serial: a **Controller** node (reading joystick, LDR, and distance sensors and driving an HD44780 LCD) and a **Robot** node (receiving commands and driving actuators/servos and sensors).
+
+---
+
+## Features
+
+- **Dual PlatformIO Environments** (`platformio.ini`):
+  - `[env:Controller]` — compiles `src/Controller.c` (excludes `Robot.c`) for the handheld controller unit.
+  - `[env:Robot]` — compiles `src/Robot.c` (excludes `Controller.c`) for the robot unit.
+- **Controller Node (`src/Controller.c`)**:
+  - Reads analog joystick (`ADC`), light sensor (`LDR`), and distance readings.
+  - Formats and transmits packetized control bytes over `serial2` (`UART2`) while logging telemetry to PC (`serial0`).
+  - Displays live status on a character **HD44780 LCD**.
+- **Robot Node (`src/Robot.c`)**:
+  - Receives serial command packets from the controller, reads onboard sensors, and drives PWM/servo outputs.
+
+---
+
+## Tech Stack
+
+- **MCU**: Microchip ATmega2560 (`megaatmega2560`)
+- **Language**: Embedded C (AVR-libc)
+- **Build System**: PlatformIO (`arduino` / AVR toolchain)
+- **Libraries**: Custom `serial`, `adc`, `milliseconds`, and `hd44780` drivers (`lib/`)
+
+---
+
+## How to Build & Flash
+
+1. Open the repository in **VS Code** with the **PlatformIO IDE** extension.
+2. Connect the target ATmega2560 board (default port `/dev/ttyACM0`, `115200` baud).
+3. Build and upload the desired node:
+   ```bash
+   # Flash Controller node
+   pio run -e Controller -t upload
+
+   # Flash Robot node
+   pio run -e Robot -t upload
+   ```
+
+---
+
+## What I Built & Learned
+
+- Structured a shared AVR C codebase with dual PlatformIO build environments for two communicating microcontrollers.
+- Implemented non-blocking millisecond scheduling, ADC sensor acquisition, HD44780 LCD output, and multi-byte UART packet framing between nodes.
+
+---
+
+## License
+
+All Rights Reserved — see [LICENSE](LICENSE).
